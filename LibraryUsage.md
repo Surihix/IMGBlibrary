@@ -6,12 +6,12 @@ This header block file contains all the necessary information about the image su
 
 ## Unpacking
 ```c# 
-public static void UnpackIMGB(string imgHeaderBlockFile, string imgbFile, string extractIMGBdir, IMGBFlags.Platforms imgbPlatform, bool showLog)
+public static void UnpackIMGB(string imgHeaderBlockFile, string imgbFile, string extractIMGBdir, bool showLog)
 {
 
 }
 ```
-This function will unpack each mip data stored in the IMGB file using the image header block file. these following parameters to be specified:
+This function will get each mip data stored in the IMGB file, by using the image header block file, and creates a DDS image file with the mips. these following parameters has to be specified:
 - `imgHeaderBlockFile`
 <br>Full path to the image header block file with the `GTEX` section.
 
@@ -21,29 +21,58 @@ This function will unpack each mip data stored in the IMGB file using the image 
 - `extractIMGBdir`
 <br>Full path to the folder in which you want to unpack the image file.
 
-- `imgbPlatform`
-<br>The platform of the IMGB and the header block file. if you are dealing with a PC version file, use the `win32` enum. if its the PS3 or Xbox 360 versions, then use either the `ps3` or `x360` enum.
-
 - `showLog`
 <br>Set this to `true`, if you want to see headerblock related parsing information, that is used when unpacking the image file. 
 
 ### General notes
-- If the unpacked image filenames end with `_cbmap.dds`, then the image file is a DDS cubemap, that uses a single header block file.
+- If the unpacked image filename end with `_cbmap.dds`, then the image file is a DDS cubemap.
 
 - If the unpacked image filenames end with `_volume.dds`, then the image file is a DDS volumemap, that uses a single header block file. do note that the image files should contain only one mip and if there are multiple mips, then the image file itself will not be unpacked.
 
 - For a list of image types, please refer to this [page](https://github.com/LR-Research-Team/Datalog/wiki/TRB#texture-type).
 
-- For PS3 version image files that are swizzled or in a different color order, the image will be unswizzled and the color order is changed to ARGB.
+- For PS3 version image files that are swizzled or in a different color order, the image will be unswizzled and the color order is changed to RGBA.
 
-- As I do not know the unswizzling method for the Xbox 360 version image files, this function will only unpack the mips without unswizzling them.
+- The Xbox 360 version image files are partially supported. this is still experimental and future versions will make it more stable.
+
+- Once you are done unpacking images from an IMGB file, call this function below, to clear the IMGB data buffer. this step is really important and if the buffer is not cleared, then the mip data stored in a different IMGB file will continue using the previously loaded IMGB data buffer, which in turn will cause incorrect mip data to be unpacked or possibly run into array related errors.
+```c#
+public static void EndCurrentLibrarySession()
+{
+
+}
+```
+
+## Loading
+```c#
+public static byte[] LoadIMGB(byte[] imgHeaderBlockData, string imgHeaderBlockName, byte[] imgbFileData, bool showLog)
+{
+
+}
+```
+This function will get each mip data stored in the IMGB data buffer, by using the image header block data buffer, and returns a DDS image data with the mips. these following parameters has to be specified:
+- `imgHeaderBlockData`
+<br>Byte array of the image header block data with the `GTEX` section.
+
+- `imgHeaderBlockName`
+<br>Name of the Header Block file. can be anything custom too.
+
+- `inImgbFile`
+<br>Byte array of the `.imgb` file data.
+
+- `showLog`
+<br>Set this to `true`, if you want to see headerblock related parsing information, that is used when unpacking the image file. 
+
+
+### General notes
+- Most of what is mentioned for the Unpacking function above, also applies for this function.
 
 ## Repacking
 The `IMGBRepack` class provides two types of repacking functions to repack image files into the IMGB file. repacking is supported only for the PC version image files.
 
 ### Repack Function 1
 ```c# 
-public static void RepackIMGBType1(string imgHeaderBlockFile, string outImgbFile, string extractedIMGBdir, IMGBFlags.Platforms imgbPlatform)
+public static void RepackIMGBType1(string imgHeaderBlockFile, string outImgbFile, string extractedIMGBdir)
 {
 
 }
@@ -59,17 +88,14 @@ This function will repack the image file only when the image file's pixel format
 - `extractedIMGBdir`
 <br>Full path to the folder in which the unpacked image file is present.
 
-- `imgbPlatform`
-<br>The platform of the IMGB and the header block file. use the `win32` enum.
-
 ### Repack Function 2
 ```c# 
-public static void RepackIMGBType2(string imgHeaderBlockFile, string outImgbFile, string extractedIMGBdir, IMGBFlags.Platforms imgbPlatform)
+public static void RepackIMGBType2(string imgHeaderBlockFile, string outImgbFile, string extractedIMGBdir)
 {
 
 }
 ```
-This function will repack image files that has a different pixel format (see [supported](https://github.com/LR-Research-Team/Datalog/wiki/TRB#texture-format) formats), different dimensions, and different mip count compared to the original image file.<br>This function is recommended for repacking image files that are inside `.imgb` files that are paired with `.trb` files and the header block file will be updated by this function. these following parameters have to be specified:
+This function will repack image files that has a different pixel format (see [supported](https://github.com/LR-Research-Team/Datalog/wiki/TRB#texture-format) formats), different dimensions, and different mip count compared to the original image file.<br>This function is recommended for repacking image files that are inside `.imgb` files paired with `.trb` files and the header block file will be updated by this function. these following parameters have to be specified:
 - `imgHeaderBlockFile`
 <br>Full path to the image header block file with the `GTEX` section. the image file should be in `.dds` extension, and contain the same name as the header block file without the block file's extension (`.txb`, `.txbh`), but can contain the `_cbmap` or `_volume` at the end of the filename.
 
@@ -78,9 +104,6 @@ This function will repack image files that has a different pixel format (see [su
 
 - `extractedIMGBdir`
 <br>Full path to the folder in which the unpacked image file is present.
-
-- `imgbPlatform`
-<br>The platform of the IMGB and the header block file. use the `win32` enum.
 
 ### General notes
 - If you have repacked an image with a different pixel format and the image doesn't look proper ingame, then try using the same pixel format as the orignal image file. this issue can occur when the shader used by the game is expecting the pixel format of the image to be similar to the original image.
