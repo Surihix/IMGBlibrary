@@ -1,5 +1,8 @@
-﻿using IMGBlibrary.Support;
+﻿using IMGBlibrary.Load;
+using IMGBlibrary.Support;
+using System;
 using System.IO;
+using static IMGBlibrary.Support.IMGBFlags;
 
 namespace IMGBlibrary.Unpack
 {
@@ -14,11 +17,15 @@ namespace IMGBlibrary.Unpack
         /// <param name="imgHeaderBlockFile">Header Block file path. should have the GTEX chunk.</param>
         /// <param name="imgbFile">IMGB file path. the file has to be present.</param>
         /// <param name="extractIMGBdir">Path to the directory where the image files should be unpacked.</param>
-        /// <param name="imgbPlatform">Platform of the header block file.</param>
         /// <param name="showLog">Determine whether to show more messages related to this method's process.</param>
-        public static void UnpackIMGB(string imgHeaderBlockFile, string imgbFile, string extractIMGBdir, IMGBFlags.Platforms imgbPlatform, bool showLog)
+        public static void UnpackIMGB(string imgHeaderBlockFile, string imgbFile, string extractIMGBdir, bool showLog)
         {
-            var gtex = SharedMethods.GetGTEXInfo(imgHeaderBlockFile);
+            if (IMGBLoadTypes.IMGBData.Length == 0)
+            {
+                IMGBLoadTypes.IMGBData = File.ReadAllBytes(imgbFile);
+            }
+
+            var gtex = SharedMethods.GetGTEXInfo(File.ReadAllBytes(imgHeaderBlockFile), Path.GetFileName(imgHeaderBlockFile));
 
             if (!gtex.IsValid)
             {
@@ -26,50 +33,64 @@ namespace IMGBlibrary.Unpack
                 return;
             }
 
-            if (imgbPlatform == IMGBFlags.Platforms.x360)
-            {
-                SharedMethods.DisplayLogMessage("Platform set to x360. extracted image file(s) will not be unswizzled.", true);
-            }
-
-            SharedMethods.DisplayLogMessage($"Image Format Value: {gtex.Format}", showLog);
+            SharedMethods.DisplayLogMessage($"Image Format Value: {gtex.ImgFormatFlag}", showLog);
             SharedMethods.DisplayLogMessage($"Image MipCount: {gtex.MipCount}", showLog);
-            SharedMethods.DisplayLogMessage($"Image Type Value: {gtex.Type}", showLog);
+            SharedMethods.DisplayLogMessage($"Image Type Value: {gtex.ImgTypeFlag}", showLog);
             SharedMethods.DisplayLogMessage($"Image Width: {gtex.Width}", showLog);
             SharedMethods.DisplayLogMessage($"Image Height: {gtex.Height}", showLog);
 
-            if (!SharedMethods.CheckGTEXFormatAndType(gtex))
+            if (!SharedMethods.CheckGTEXFlags(gtex))
             {
-                SharedMethods.DisplayLogMessage("Detected unknown format or type. skipped image extraction.", true);
+                SharedMethods.DisplayLogMessage("Detected unknown platform or image format or image type. skipped image extraction.", true);
                 return;
             }
 
-            // Open the IMGB file and start extracting
-            // the images according to the image type
-            using (var imgbStream = new FileStream(imgbFile, FileMode.Open, FileAccess.ReadWrite))
+            SharedMethods.LoadGTEXFlags(gtex);
+
+            if (gtex.Platform == Platforms.ps3)
             {
-                IMGBUnpackTypes.Platform = imgbPlatform;
+                PS3Helpers.MipWidth = gtex.Width;
+                PS3Helpers.MipHeight = gtex.Height;
+            }
 
-                switch (gtex.Type)
+            if (gtex.Platform == Platforms.x360)
+            {
+                X360Helpers.MipWidth = gtex.Width;
+                X360Helpers.MipHeight = gtex.Height;
+            }
+
+            if (gtex.IsMipPackedAfterGTEX)
+            {
+                using (var mipDataStream = new MemoryStream(File.ReadAllBytes(imgHeaderBlockFile)))
                 {
-                    // Classic type
-                    // Type 4 is for console versions
-                    case 0:
-                    case 4:
-                        IMGBUnpackTypes.UnpackClassic(imgHeaderBlockFile, extractIMGBdir, gtex, imgbStream);
-                        break;
+                    _ = mipDataStream.Seek(gtex.GTEXOffset + gtex.MipDataStartOffset, SeekOrigin.Begin);
+                    var mipDataSize = mipDataStream.Length - mipDataStream.Position;
 
-                    // Cubemap type 
-                    // Type 5 is for console versions
-                    case 1:
-                    case 5:
-                        IMGBUnpackTypes.UnpackCubemap(imgHeaderBlockFile, extractIMGBdir, gtex, imgbStream);
-                        break;
-
-                    // Volumemap type
-                    case 2:
-                        IMGBUnpackTypes.UnpackVolumemap(imgHeaderBlockFile, extractIMGBdir, gtex, imgbStream);
-                        break;
+                    IMGBLoadTypes.IMGBData = new byte[(int)mipDataSize];
+                    _ = mipDataStream.Read(IMGBLoadTypes.IMGBData, 0, IMGBLoadTypes.IMGBData.Length);
                 }
+            }
+
+            switch (gtex.ImgType)
+            {
+                case ImageTypes.classic:
+                case ImageTypes.classic_swizzled:
+                    IMGBUnpackTypes.UnpackClassic(imgHeaderBlockFile, extractIMGBdir, gtex);
+                    break;
+
+                case ImageTypes.cubemap:
+                case ImageTypes.cubemap_swizzled:
+                    IMGBUnpackTypes.UnpackCubemap(imgHeaderBlockFile, extractIMGBdir, gtex);
+                    break;
+
+                case ImageTypes.volumemap:
+                    IMGBUnpackTypes.UnpackVolumemap(imgHeaderBlockFile, extractIMGBdir, gtex);
+                    break;
+            }
+
+            if (gtex.IsMipPackedAfterGTEX)
+            {
+                IMGBLoadTypes.IMGBData = Array.Empty<byte>();
             }
         }
     }

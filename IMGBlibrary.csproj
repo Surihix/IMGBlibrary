@@ -45,6 +45,8 @@
     <Compile Include="IMGBlibrary\Extensions\BinaryReaderHelpers.cs" />
     <Compile Include="IMGBlibrary\Extensions\BinaryWriterHelpers.cs" />
     <Compile Include="IMGBlibrary\Extensions\StreamHelpers.cs" />
+    <Compile Include="IMGBlibrary\Load\IMGBLoad.cs" />
+    <Compile Include="IMGBlibrary\Load\IMGBloadTypes.cs" />
     <Compile Include="IMGBlibrary\Repack\ImageInfo.cs" />
     <Compile Include="IMGBlibrary\Repack\IMGBRepack1.cs" />
     <Compile Include="IMGBlibrary\Repack\IMGBRepack1Types.cs" />
@@ -52,11 +54,14 @@
     <Compile Include="IMGBlibrary\Repack\IMGBRepack2Types.cs" />
     <Compile Include="IMGBlibrary\Support\GTEX.cs" />
     <Compile Include="IMGBlibrary\Support\IMGBFlags.cs" />
+    <Compile Include="IMGBlibrary\Support\IMGBLibraryHandler.cs" />
+    <Compile Include="IMGBlibrary\Support\PS3Helpers.cs" />
     <Compile Include="IMGBlibrary\Support\SharedMethods.cs" />
+    <Compile Include="IMGBlibrary\Support\X360Helpers.cs" />
+    <Compile Include="IMGBlibrary\Support\X360PaddingHelpers.cs" />
     <Compile Include="IMGBlibrary\Unpack\DDSHelpers.cs" />
     <Compile Include="IMGBlibrary\Unpack\IMGBUnpack.cs" />
     <Compile Include="IMGBlibrary\Unpack\IMGBUnpackTypes.cs" />
-    <Compile Include="IMGBlibrary\Unpack\PS3UnpackHelpers.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

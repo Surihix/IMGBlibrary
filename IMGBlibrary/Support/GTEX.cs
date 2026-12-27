@@ -1,4 +1,6 @@
-﻿namespace IMGBlibrary.Support
+﻿using static IMGBlibrary.Support.IMGBFlags;
+
+namespace IMGBlibrary.Support
 {
     internal class GTEX
     {
@@ -6,14 +8,19 @@
         public bool IsValid;
         public uint GTEXOffset;
         public byte Version;
-        public byte UnkFlag;
-        public byte Format;
+        public byte PlatformFlag;
+        public byte ImgFormatFlag;
         public byte MipCount;
-        public byte UnkFlag2;
-        public byte Type;
+        public byte UnkFlag;
+        public byte ImgTypeFlag;
         public ushort Width;
         public ushort Height;
         public ushort Depth;
         public uint MipInfoTableOffset;
+        public uint MipDataStartOffset;
+        public Platforms Platform;
+        public ImageFormats ImgFormat;
+        public ImageTypes ImgType;
+        public bool IsMipPackedAfterGTEX;
     }
 }

@@ -1,6 +1,7 @@
 ﻿using IMGBlibrary.Support;
 using System.Collections.Generic;
 using System.IO;
+using static IMGBlibrary.Support.IMGBFlags;
 
 namespace IMGBlibrary.Repack
 {
@@ -37,21 +38,43 @@ namespace IMGBlibrary.Repack
                 return;
             }
 
-            using (var imgbWriter = new BinaryWriter(imgbStream))
+            if (gtex.IsMipPackedAfterGTEX)
             {
-                using (var ddsReader = new BinaryReader(File.Open(currentDDSfile, FileMode.Open, FileAccess.Read)))
+                using (var gtexWriter = new BinaryWriter(new FileStream(imgHeaderBlockFile, FileMode.Append, FileAccess.Write, FileShare.Read)))
                 {
-                    _ = ddsReader.BaseStream.Position += 128;
-
-                    for (int i = 0; i < gtex.MipCount; i++)
+                    using (var ddsReader = new BinaryReader(File.Open(currentDDSfile, FileMode.Open, FileAccess.Read)))
                     {
-                        _ = imgbWriter.BaseStream.Seek(gtexOffsettable[i].Item1, SeekOrigin.Begin);
+                        _ = ddsReader.BaseStream.Position += 128;
 
-                        var currentMipData = ddsReader.ReadBytes((int)gtexOffsettable[i].Item2);
-                        imgbWriter.Write(currentMipData);
+                        for (int i = 0; i < gtex.MipCount; i++)
+                        {
+                            _ = gtexWriter.BaseStream.Seek(gtexOffsettable[i].Item1, SeekOrigin.Begin);
+
+                            var currentMipData = ddsReader.ReadBytes((int)gtexOffsettable[i].Item2);
+                            gtexWriter.Write(currentMipData);
+                        }
                     }
                 }
             }
+            else
+            {
+                using (var imgbWriter = new BinaryWriter(imgbStream))
+                {
+                    using (var ddsReader = new BinaryReader(File.Open(currentDDSfile, FileMode.Open, FileAccess.Read)))
+                    {
+                        _ = ddsReader.BaseStream.Position += 128;
+
+                        for (int i = 0; i < gtex.MipCount; i++)
+                        {
+                            _ = imgbWriter.BaseStream.Seek(gtexOffsettable[i].Item1, SeekOrigin.Begin);
+
+                            var currentMipData = ddsReader.ReadBytes((int)gtexOffsettable[i].Item2);
+                            imgbWriter.Write(currentMipData);
+                        }
+                    }
+                }
+            }
+
 
             SharedMethods.DisplayLogMessage("Repacked " + currentDDSfile, true);
         }
@@ -89,18 +112,39 @@ namespace IMGBlibrary.Repack
                 return;
             }
 
-            using (var imgbWriter = new BinaryWriter(imgbStream))
+            if (gtex.IsMipPackedAfterGTEX)
             {
-                using (var ddsReader = new BinaryReader(File.Open(currentDDSfile, FileMode.Open, FileAccess.Read)))
+                using (var gtexWriter = new BinaryWriter(new FileStream(imgHeaderBlockFile, FileMode.Append, FileAccess.Write, FileShare.Read)))
                 {
-                    _ = ddsReader.BaseStream.Position += 128;
-
-                    for (int i = 0; i < gtex.MipCount * 6; i++)
+                    using (var ddsReader = new BinaryReader(File.Open(currentDDSfile, FileMode.Open, FileAccess.Read)))
                     {
-                        _ = imgbWriter.BaseStream.Seek(gtexOffsettable[i].Item1, SeekOrigin.Begin);
+                        _ = ddsReader.BaseStream.Position += 128;
 
-                        var currentMipData = ddsReader.ReadBytes((int)gtexOffsettable[i].Item2);
-                        imgbWriter.Write(currentMipData);
+                        for (int i = 0; i < gtex.MipCount * 6; i++)
+                        {
+                            _ = gtexWriter.BaseStream.Seek(gtexOffsettable[i].Item1, SeekOrigin.Begin);
+
+                            var currentMipData = ddsReader.ReadBytes((int)gtexOffsettable[i].Item2);
+                            gtexWriter.Write(currentMipData);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                using (var imgbWriter = new BinaryWriter(imgbStream))
+                {
+                    using (var ddsReader = new BinaryReader(File.Open(currentDDSfile, FileMode.Open, FileAccess.Read)))
+                    {
+                        _ = ddsReader.BaseStream.Position += 128;
+
+                        for (int i = 0; i < gtex.MipCount * 6; i++)
+                        {
+                            _ = imgbWriter.BaseStream.Seek(gtexOffsettable[i].Item1, SeekOrigin.Begin);
+
+                            var currentMipData = ddsReader.ReadBytes((int)gtexOffsettable[i].Item2);
+                            imgbWriter.Write(currentMipData);
+                        }
                     }
                 }
             }
@@ -113,11 +157,6 @@ namespace IMGBlibrary.Repack
         #region Volumemap type
         public static void RepackVolumemap(string imgHeaderBlockFile, string extractedIMGBdir, GTEX gtex, FileStream imgbStream)
         {
-            if (gtex.MipCount > 1)
-            {
-                SharedMethods.DisplayLogMessage("Detected more than one mip. mip 0 alone would be repacked", true);
-            }
-
             var currentDDSfile = Path.Combine(extractedIMGBdir, gtex.ImageName + "_volume.dds");
 
             if (!File.Exists(currentDDSfile))
@@ -142,15 +181,32 @@ namespace IMGBlibrary.Repack
                 return;
             }
 
-            using (var imgbWriter = new BinaryWriter(imgbStream))
+            if (gtex.IsMipPackedAfterGTEX)
             {
-                using (var ddsReader = new BinaryReader(File.Open(currentDDSfile, FileMode.Open, FileAccess.Read)))
+                using (var gtexWriter = new BinaryWriter(new FileStream(imgHeaderBlockFile, FileMode.Append, FileAccess.Write, FileShare.Read)))
                 {
-                    _ = ddsReader.BaseStream.Position += 128;
-                    var currentMipData = ddsReader.ReadBytes((int)gtexOffsettable[0].Item2);
+                    using (var ddsReader = new BinaryReader(File.Open(currentDDSfile, FileMode.Open, FileAccess.Read)))
+                    {
+                        _ = ddsReader.BaseStream.Position += 128;
+                        var currentMipData = ddsReader.ReadBytes((int)gtexOffsettable[0].Item2);
 
-                    _ = imgbWriter.BaseStream.Seek(gtexOffsettable[0].Item1, SeekOrigin.Begin);
-                    imgbWriter.Write(currentMipData);
+                        _ = gtexWriter.BaseStream.Seek(gtexOffsettable[0].Item1, SeekOrigin.Begin);
+                        gtexWriter.Write(currentMipData);
+                    }
+                }
+            }
+            else
+            {
+                using (var imgbWriter = new BinaryWriter(imgbStream))
+                {
+                    using (var ddsReader = new BinaryReader(File.Open(currentDDSfile, FileMode.Open, FileAccess.Read)))
+                    {
+                        _ = ddsReader.BaseStream.Position += 128;
+                        var currentMipData = ddsReader.ReadBytes((int)gtexOffsettable[0].Item2);
+
+                        _ = imgbWriter.BaseStream.Seek(gtexOffsettable[0].Item1, SeekOrigin.Begin);
+                        imgbWriter.Write(currentMipData);
+                    }
                 }
             }
 
@@ -190,10 +246,21 @@ namespace IMGBlibrary.Repack
                 var depth = ddsReader.ReadUInt32();
                 var mipCount = ddsReader.ReadUInt32();
 
-                if (gtex.Type == 2 && gtex.Depth != depth)
+                if (gtex.Version == 1)
                 {
-                    SharedMethods.DisplayLogMessage("Volume texture's depth count in the dds file, does not match with the original image's depth count. skipped repacking image.", true);
-                    return false;
+                    if (gtex.ImgType == ImageTypes.volumemap && gtex.UnkFlag != depth)
+                    {
+                        SharedMethods.DisplayLogMessage("Volume texture's depth count in the dds file, does not match with the original image's depth count. skipped repacking image.", true);
+                        return false;
+                    }
+                }
+                else
+                {
+                    if (gtex.ImgType == ImageTypes.volumemap && gtex.Depth != depth)
+                    {
+                        SharedMethods.DisplayLogMessage("Volume texture's depth count in the dds file, does not match with the original image's depth count. skipped repacking image.", true);
+                        return false;
+                    }
                 }
 
                 if (gtex.MipCount != mipCount)
@@ -210,19 +277,20 @@ namespace IMGBlibrary.Repack
                 switch (ddsFourCC)
                 {
                     case "":
-                        isValidPixelFormat = ddsReader.ReadByte() == 32;
+                        var fmtValRead = ddsReader.ReadByte();
+                        isValidPixelFormat = fmtValRead == 32 || fmtValRead == 8;
                         break;
 
                     case "DXT1":
-                        isValidPixelFormat = gtex.Format == 24;
+                        isValidPixelFormat = gtex.ImgFormat == ImageFormats.dxt1;
                         break;
 
                     case "DXT3":
-                        isValidPixelFormat = gtex.Format == 25;
+                        isValidPixelFormat = gtex.ImgFormat == ImageFormats.dxt3;
                         break;
 
                     case "DXT5":
-                        isValidPixelFormat = gtex.Format == 26;
+                        isValidPixelFormat = gtex.ImgFormat == ImageFormats.dxt5;
                         break;
                 }
 
