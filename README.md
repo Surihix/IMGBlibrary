@@ -14,7 +14,7 @@ This particular version is designed to be used with .net framework projects. you
 
 ### Important
 - Repacking is supported only for the PC version IMGB files.
-- This library does not support unswizzling the Xbox 360 version mip data. the unpacking function will extract the mips without unswizzling them.
+- This library partially supports unpacking the Xbox 360 version mips. this is still experimental and future versions will make it more stable.
 - Refer to this [page](https://github.com/Surihix/IMGBlibrary/blob/master/LibraryUsage.md) for information about using the functions, supported by this library. 
 
 This library is used extensively in these following programs:
